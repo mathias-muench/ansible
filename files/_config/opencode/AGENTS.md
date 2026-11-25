@@ -9,8 +9,10 @@ Use tools over bash.
   - use `sed` instead of grep, head, tail, and-so-on. These are examples,
     complete the list yourself.
   - use `uv run` over `python3`
-  - global options a forbdden - use `cd ~/foo && git status` over
-    `git -C ~/foo status`. The same for all other git commands.
+- Never start a bash command with `cd`. Set the bash tool's `workdir`
+  parameter to the target directory instead.
+- Global options are forbidden: no `git -C`, `make -C`, `npm --prefix` and
+  the like. Use `workdir` for those too.
 
 ## Read first (RTFM)
 

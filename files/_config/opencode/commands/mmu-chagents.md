@@ -14,7 +14,7 @@ Create or change `AGENTS.md` according to $ARGUMENTS; handle `openspec/config.ya
 2. Check read-only (glob/Test-Path, never write) whether `<repo-root>/openspec/config.yaml` exists.
    - If it exists: every section marked **[OpenSpec]** below applies.
    - If it does not: skip all **[OpenSpec]** sections. Never create `openspec/config.yaml`, never run `openspec init` / `openspec new change` or anything else that would create an `openspec/` root — unless $ARGUMENTS explicitly asks for an openspec config. Put all rules into `AGENTS.md` (or the instruction file named in $ARGUMENTS) and report: "no `openspec/config.yaml` in `<repo>` — AGENTS.md only".
-3. Gotcha: `openspec new change` / `openspec instructions` silently create an `openspec/` root in repos without one. Never run them where the gate says no.
+3. Gotcha: `openspec new change` / `openspec instructions` act on the resolved root, not necessarily the repo. With a registered store and no local `openspec/` (2.3.0, checked), they write into the store (`Using OpenSpec root: ...`); with no store registered they fall back to the current directory (docs, not tested). Never run them where the gate says no.
 
 ## Where instructions live
 
@@ -40,10 +40,11 @@ Find the file that is actually loaded before editing. Instruction files are comb
 - `openspec/config.yaml` `context`: OpenSpec-specific instructions and standing rules. Injected into every artifact creation and into apply and archive. This field is what lets AGENTS.md stay agnostic.
 - `rules.<artifact>`: rules applied only when that artifact (proposal, specs, design, tasks) is created. One short line each.
 - `operations.<step>.guidance`: how to carry out `apply` and `archive`.
+- `lifecycle` (`actions` + `triggers`, mode `suggest` or `auto`): agent actions at hooks such as `change.apply.before`. Validated strictly: any bad key invalidates the whole block.
 
 ## [OpenSpec] Store-backed config
 
-- A repository that declares `store: <id>` in its `openspec/config.yaml` has that file ignored; the store's own `openspec/config.yaml` is the only OpenSpec config read. Edit the store file, never the repository's.
+- A repository whose `openspec/` is config-only (no `specs/` or `changes/`) and declares `store: <id>` uses the store as root; the store's own `openspec/config.yaml` supplies `context`, `rules`, `operations` and `lifecycle`. Repo and store configs are never merged, and a `lifecycle:` block in the repo config is invalid. Edit the store file, never the repository's. A repo with its own `specs/` or `changes/` ignores `store:` (with a warning).
 - The store file serves every repository that declares it, so it stays repo-neutral: no repository, stack or environment names. Repo-specific text goes into that repository's instructions.
 - Repo instructions may live out of tree, in `OPENCODE_CONFIG_DIR` (see "Where instructions live"). Never edit a team-owned `AGENTS.md` in the repository for personal workflow text.
 - Append `--store <id>` to every `openspec` command in the verify step.
@@ -58,7 +59,7 @@ Find the file that is actually loaded before editing. Instruction files are comb
 ## Gotchas
 
 - **[OpenSpec]** config.yaml plain scalars: a value starting with a double quote is parsed as a quoted string and breaks the whole file (openspec warns "could not parse ... ignoring it"). A colon-space inside a plain scalar turns the item into a mapping and openspec drops that rule ("must be an array of strings"). Multi-line text goes into a block scalar (`context: |`).
-- **[OpenSpec]** openspec silently ignores a config.yaml that fails to parse: the only sign is the warning on the next `openspec instructions` call.
+- **[OpenSpec]** openspec ignores a config.yaml that fails to parse, with only a warning on the next `openspec instructions` call. Invalid single fields are dropped with a warning. `openspec validate` exits 1 on it, so run that too.
 - AGENTS.md edits reach agents only in a new session. **[OpenSpec]** config.yaml edits reach openspec commands on the next invocation.
 
 ## Verify before finishing

@@ -42,7 +42,7 @@ fi
 bun add --global --save-prod --exact prettier@latest
 bun add --global --trust --exact opencode-ai@^1.0.0
 $HOME/.bun/bin/opencode completion >$HOME/.local/share/bash-completion/completions/opencode
-bun add --global --exact @fission-ai/openspec@^1.0.0
+bun add --global --exact @fission-ai/openspec@^2.3.0
 $HOME/.bun/bin/openspec completion install bash
 
 patch --verbose -fr- $dry_run -p0 --directory $HOME <./patches/_config/i3/config.patch || true

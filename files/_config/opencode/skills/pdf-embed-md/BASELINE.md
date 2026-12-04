@@ -6,18 +6,19 @@ evaluated against a reproducible reference and rolled back if it dead-ends.
 ## Migration outcome (pymupdf adopted)
 
 The migration to `pymupdf` + `pymupdf4llm` + `pytesseract` (dropping `pypdfium2`
-+ `pikepdf`) was accepted. Key results:
 
-- Render parity (pymupdf vs pypdfium2, mean abs pixel diff /255): invoice 0.98,
+- `pikepdf`) was accepted. Key results:
+
+* Render parity (pymupdf vs pypdfium2, mean abs pixel diff /255): invoice 0.98,
   merkblatt (CMYK) 0.27–0.43, neues 0.76–1.83 — MuPDF CMYK→RGB ≈ PDFium.
-- OCR parity (SequenceMatcher): invoice 0.9753 @300, merkblatt 0.9953 @417,
+* OCR parity (SequenceMatcher): invoice 0.9753 @300, merkblatt 0.9953 @417,
   neues 0.9718 @300 — no quality regression.
-- Detection is deterministic via render mode, not heuristics (see below).
+* Detection is deterministic via render mode, not heuristics (see below).
 
 ## Detection (the key discovery)
 
 The invoice is a **searchable scan**: the Canon scanner (`IJ Scan Utility`,
-`Canon SC1011`) wrote an *invisible* OCR text layer (`3 Tr` render mode, garbled
+`Canon SC1011`) wrote an _invisible_ OCR text layer (`3 Tr` render mode, garbled
 `"SraNi:i*lraber: llr. l\{arkus lihrl"`). This defeated any text-length /
 image-coverage heuristic. The deterministic probe is render mode:
 
@@ -36,11 +37,11 @@ image-coverage heuristic. The deterministic probe is render mode:
 
 ## Corpus (project `AXA/`)
 
-| file | bytes | pages | nature | notes |
-|---|---|---|---|---|
-| `IMG_20260728_0001-1.pdf` | 637357 | 1 | scanned RGB | 2550×3300 JPEG, native 300 dpi; invisible garbled OCR layer (Canon `3 Tr`, 1789 chars); has embedded golden `IMG_20260728_0001-1.txt` (1809 chars) |
-| `merkblatt-vorsorgeuntersuchungen-axa.pdf` | 4359738 | 3 | scanned CMYK | 0 fonts, 385 DeviceCMYK images, bioPDF/AXA producer; no text layer |
-| `Neues zu Ihren Leistungsangelegenheiten_20260826_0156.pdf` | 87752 | 4 | native text | text layer: pages 0–2 = 1752/1382/975 chars, page 3 = 0 chars |
+| file                                                        | bytes   | pages | nature       | notes                                                                                                                                              |
+| ----------------------------------------------------------- | ------- | ----- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IMG_20260728_0001-1.pdf`                                   | 637357  | 1     | scanned RGB  | 2550×3300 JPEG, native 300 dpi; invisible garbled OCR layer (Canon `3 Tr`, 1789 chars); has embedded golden `IMG_20260728_0001-1.txt` (1809 chars) |
+| `merkblatt-vorsorgeuntersuchungen-axa.pdf`                  | 4359738 | 3     | scanned CMYK | 0 fonts, 385 DeviceCMYK images, bioPDF/AXA producer; no text layer                                                                                 |
+| `Neues zu Ihren Leistungsangelegenheiten_20260826_0156.pdf` | 87752   | 4     | native text  | text layer: pages 0–2 = 1752/1382/975 chars, page 3 = 0 chars                                                                                      |
 
 ## Baseline OCR numbers (pypdfium2 + pytesseract `deu`)
 
@@ -49,24 +50,26 @@ normalized). Native scale = `largest_image_width_px / page_width_pt` (fallback
 300/72).
 
 ### invoice (RGB, native 300 dpi, 1809 chars)
+
 | dpi | chars | sim vs native |
-|---|---|---|
-| 72 | 1131 | 0.2084 |
-| 150 | 1813 | 0.8311 |
-| 200 | 1806 | 0.9747 |
-| 300 | 1809 | 1.0000 |
-| 400 | 1795 | 0.9422 |
-| 600 | 1821 | 0.9908 |
+| --- | ----- | ------------- |
+| 72  | 1131  | 0.2084        |
+| 150 | 1813  | 0.8311        |
+| 200 | 1806  | 0.9747        |
+| 300 | 1809  | 1.0000        |
+| 400 | 1795  | 0.9422        |
+| 600 | 1821  | 0.9908        |
 
 ### merkblatt (CMYK, native 417 dpi via largest-image, 8373 chars)
+
 | dpi | chars | sim vs native |
-|---|---|---|
-| 72 | 5987 | 0.1632 |
-| 150 | 8224 | 0.6353 |
-| 200 | 8377 | 0.9352 |
-| 300 | 8369 | 0.9237 |
-| 400 | 8334 | 0.9409 |
-| 600 | 8448 | 0.9540 |
+| --- | ----- | ------------- |
+| 72  | 5987  | 0.1632        |
+| 150 | 8224  | 0.6353        |
+| 200 | 8377  | 0.9352        |
+| 300 | 8369  | 0.9237        |
+| 400 | 8334  | 0.9409        |
+| 600 | 8448  | 0.9540        |
 
 Note: merkblatt "native 417 dpi" is an artifact of largest-image detection on a
 fragmented CMYK doc (fragments ~300 dpi); it is not a meaningful native DPI.
@@ -74,11 +77,11 @@ fragmented CMYK doc (fragments ~300 dpi); it is not a meaningful native DPI.
 ## Golden content (key lines)
 
 - invoice (`IMG_20260728_0001-1.txt`): `6 UROLOGIE`, `Praxisinhaber: Dr. Markus
-  Ehrl`, `erlaube ich mir € 286,80 zu berechnen.`, `Ariane Hartmann`,
+Ehrl`, `erlaube ich mir € 286,80 zu berechnen.`, `Ariane Hartmann`,
   `Tel: 08031 32200`, `Rechnung Nr. 75059`, `SWOP/ERSPC`.
 - merkblatt body (after decorative-header garbage): `Informationen zum Thema
-  Vorsorgeuntersuchungen`, `Als Versicherter der AXA können Sie umfangreiche
-  Vorsorge-…`. Header garbage (`in\nN\na\nQS…`) is scale-independent — it is the
+Vorsorgeuntersuchungen`, `Als Versicherter der AXA können Sie umfangreiche
+Vorsorge-…`. Header garbage (`in\nN\na\nQS…`) is scale-independent — it is the
   decorative AXA logo rasterized as CMYK, not a detection bug.
 
 ## Encoding fact

@@ -34,11 +34,15 @@ description: >-
 - **Let it crash** (Erlang mantra). No `try/except` anywhere; the original
   exception with its traceback is the error report. No fallback, no graceful
   degradation, no retry. If behavior deviates from the expectation: fail.
-  Predictability first.
+  Predictability first. If normal execution already raises, do not add `if`,
+  `assert`, `try/except`, or another guard just to make that crash explicit.
+  Dereferencing `None` from a required lookup is enough. Route "not found" only
+  when the program has an actual not-found path; a possible `None` return alone
+  does not create one.
 - **Errors crash, states route.** Distinguish real errors (hash mismatch,
   refused device action, unparseable input) from valid states ("not found",
-  "unset", "already absent"). States drive decisions and reports; they are
-  never exceptions and never wrapped as such.
+  "unset", "already absent"). States drive decisions and reports; they are never
+  exceptions and never wrapped as such.
 - **No error handling ≠ no error visibility.** pydantic `ValidationError`
   pinpoints the offending field; the SDK raises precise HTTP errors; the run
   stops at the exact document. The user fixes or removes the file and reruns —
@@ -56,7 +60,7 @@ description: >-
 - **No comments unless the code cannot say it.** Section comments structure the
   file; the rest is code.
 - **Comments as memory.** A comment must match the value or code it annotates.
-  Anything that once failed carries the failure evidence (error, refusal,
-  cause) in its comment, so a future edit does not retry it.
-- **Auto-formatting is enabled.** Do not fight the formatters, accept the standard
-  format.
+  Anything that once failed carries the failure evidence (error, refusal, cause)
+  in its comment, so a future edit does not retry it.
+- **Auto-formatting is enabled.** Do not fight the formatters, accept the
+  standard format.

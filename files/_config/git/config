@@ -27,3 +27,5 @@
 [includeIf "gitdir:~/projects/"]
     path = config-projects
 
+[includeIf "gitdir:~/Areas/"]
+    path = config-areas

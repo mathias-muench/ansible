@@ -39,11 +39,14 @@ if [[ ! -f $HOME/.local/share/java/plantuml.jar ]] || (($(date -ud "$2" +%s) > $
 	curl -fSL -o $HOME/.local/share/java/plantuml.jar "https://github.com/plantuml/plantuml/releases/download/$1/plantuml.jar"
 fi
 
+uv tool install ruff
+
 bun add --global --save-prod --exact prettier@latest
 bun add --global --trust --exact opencode-ai@^1.0.0
 $HOME/.bun/bin/opencode completion >$HOME/.local/share/bash-completion/completions/opencode
 bun add --global --exact @fission-ai/openspec@^2.3.0
 $HOME/.bun/bin/openspec completion install bash
+test -d $HOME/.bun && echo "$cachedir_tag" >$HOME/.bun/CACHEDIR.TAG
 
 patch --verbose -fr- $dry_run -p0 --directory $HOME <./patches/_config/i3/config.patch || true
 test -d $HOME/.config/i3 && echo "$cachedir_tag" >$HOME/.config/i3/CACHEDIR.TAG

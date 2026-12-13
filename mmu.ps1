@@ -15,6 +15,8 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/junegunn/vim-plug/mast
 & robocopy "$PSScriptRoot\files\_config\nvim" "$env:LOCALAPPDATA\nvim" init.vim /NJH /NJS $L
 & robocopy "$PSScriptRoot\files\+APPDATA\jupyter" "$env:APPDATA\jupyter" /E /NJH /NJS $L
 
+uv tool install ruff
+
 bun add --global --save-prod --exact prettier@latest
 bun add --global --trust --exact opencode-ai@^1.0.0
 bun add --global --exact @fission-ai/openspec@^2.3.0

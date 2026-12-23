@@ -10,7 +10,7 @@
   },
   "formatter": {
     "prettier": {
-      "command": ["prettier", "--prose-wrap always", "--write", "$FILE"],
+      "command": ["prettier", "--prose-wrap", "always", "--write", "$FILE"],
     },
   },
 }

@@ -42,8 +42,9 @@ fi
 uv tool install ruff
 
 bun add --global --save-prod --exact prettier@latest
-bun add --global --trust --exact opencode-ai@^1.0.0
-$HOME/.bun/bin/opencode completion >$HOME/.local/share/bash-completion/completions/opencode
+bun add --global --trust --exact @opencode/cli@^2.6.7
+$HOME/.bun/bin/opencode --completions bash >$HOME/.local/share/bash-completion/completions/opencode
+$HOME/.bun/bin/opencode service set disabled true
 bun add --global --exact @fission-ai/openspec@^2.3.0
 $HOME/.bun/bin/openspec completion install bash
 test -d $HOME/.bun && echo "$cachedir_tag" >$HOME/.bun/CACHEDIR.TAG

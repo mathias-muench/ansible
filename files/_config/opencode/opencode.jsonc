@@ -1,16 +1,18 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "permission": {
-    "external_directory": {
-      "/tmp/*": "allow",
-      "~/Downloads/*": "allow",
-      "~/src/*": "allow",
-      "~/.config/opencode/*": "allow",
-    },
-  },
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "~/Downloads/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "~/src/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "~/.config/opencode/*", "effect": "allow" },
+  ],
   "formatter": {
     "prettier": {
       "command": ["prettier", "--prose-wrap", "always", "--write", "$FILE"],
     },
+  },
+  "experimental": {
+    "todo": true,
   },
 }

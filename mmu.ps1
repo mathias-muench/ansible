@@ -18,7 +18,9 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/junegunn/vim-plug/mast
 uv tool install ruff
 
 bun add --global --save-prod --exact prettier@latest
-bun add --global --trust --exact opencode-ai@^1.0.0
+bun add --global --trust --exact @opencode/cli@^2.6.7
+opencode --completions powershell | Out-File -Encoding utf8 "$(Split-Path $PROFILE)\profile.d\50-opencode-completion.ps1"
+opencode service set disabled true
 bun add --global --exact @fission-ai/openspec@^2.3.0
 $env:PROFILE = $PROFILE
 openspec completion install powershell
